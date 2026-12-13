@@ -1,96 +1,94 @@
 # C++ Motion Guide
 
-**Windows x64 · Direct3D 11 · 1080p · 24 fps example · local MP4**
+Block out a short film with simple 3D shapes, camera moves and cuts. Watch the timing before you spend video credits. This is the Windows starter used for the **WHITEOUT** comparison on Chase AI.
 
-A small Windows renderer for planning a short film before sending it to a video model. A scene describes where things are, when they move and which camera sees them. The renderer projects the scene, resolves depth, shades it and gives the frames to FFmpeg. The output is a silent H.264 movie.
+**[Download the starter ZIP](https://github.com/cth9191/cpp-motion-guide/releases/latest/download/cpp-motion-guide.zip)** &nbsp; / &nbsp; [Five steps and copyable prompts](WORKFLOW.md) &nbsp; / &nbsp; [What the benchmark measured](BENCHMARK.md)
 
-This is the source used for the WHITEOUT C++ benchmark. The example is a bouncing ball from two angles. The archive contains no finished monster scene and requires no paid service.
+**Windows x64 only.** The sample renders a silent, 1920 × 1080 H.264 MP4 locally. It needs a hardware Direct3D 11 adapter and the tools below. No GitHub account, API key, AI subscription or video credits are needed to run the sample.
 
-## What you need
+## 1. Get the tools
 
-- Windows x64 with a Direct3D 11 GPU.
-- Microsoft Visual Studio Build Tools 2019 or newer, with the Desktop development with C++ workload, the x64 compiler and a Windows SDK.
-- Python 3.9 or newer and FFmpeg with FFprobe available on PATH. The default video encoder is libx264. NVIDIA users with supported hardware can add --nv to encode on the GPU.
-
-## First run
-
-Download and extract the ZIP, or clone this repository. Open PowerShell in the folder that contains [guide.py](guide.py). Check your installation, then run the sample. The first command checks for the tools. The second builds and runs C++ code on your PC. Review any changes from unfamiliar sources before running them.
-
-    python doctor.py
-
-    python guide.py starter
-
-It will compile the shared library, compile the starter, and render four seconds. Play renders/starter/starter-guide.mp4. Expect two views of a ball and 96 frames at 24 fps. The matching JSON file records what was compiled and how long the export took.
-
-Repeat the command. It should say “Reusing engine” and “Reusing film”. A code change inside a film recompiles that film automatically. The shared library remains available for the next project. The first run includes local compilation. Installing the development tools and designing the renderer are separate work.
-
-## Make your own movie
-
-Create a new folder for each film. Choose a short lowercase name.
-
-    python guide.py --new my-film
-
-Open films/my-film/film.cpp. [The original starter](films/starter/film.cpp) shows the format. Replace the sample shots and stage function, or give [the included prompt](PROMPT.txt) and your shot list to a coding agent. Keep engine and guide.py unchanged. Then run the commands below.
-
-    python guide.py my-film --info
-    python guide.py my-film
-
-A shot starts with its name, frame count and staging function. The film sets a frame rate. Time inside a shot starts at zero, and the last frame is one frame before the next cut. A 25-second film at 24 fps has 600 frames. Use a lens in millimetres with a 36 mm gate. Positions use metres with Y up.
-
-## Review one change
-
-    python guide.py my-film --shot 2
-    python guide.py my-film --start 0 --frames 24
-    python guide.py my-film --pass clean
-    python guide.py my-film --pass wire
-    python guide.py my-film --pass depth
-    python guide.py my-film --pass ids
-
-Shots count from one and frame indices from zero. A clean pass depends on the scene respecting s.empty when drawing actors. The supplied starter demonstrates that choice. Default output names are replaced when you rerender. To keep a named version, add --out and a fresh MP4 path.
-
-## What this includes
-
-guide.py handles compiling, choosing a shot, encoding and validation. The six files inside engine supply triangle drawing, shapes, shading and camera math. films/starter/film.cpp contains the two-shot example. The initial compile creates the shared DLL, import library and local shader copy from this source. Binaries are deliberately built on your machine.
-
-The renderer supplies no character designs, creature assets, performances, automatic rigging, story, AI generation or scoring. A user or coding agent still has to direct and stage the scene. Keep this tool for the camera and pacing. Use separate appearance references for the video model.
-
-## Timing a comparison
-
-For the WHITEOUT test we installed the renderer first. The clock included making the new scene from the written shot list, rendering it, inspecting it and making corrections. The first finished build and the requested edit were timed separately. The timing excludes developing and installing the renderer, building appearances and the final video generation. For a cold start, record tool installation and the first compilation separately.
-
-## Read the sample
-
-At 24 frames per second, the two 48-frame shots last four seconds. For an easy first change, copy the starter with the new-film command above and change the lens in your copy. The last argument in this line sets a 34 mm lens.
-
-~~~cpp
-if(t.shot==0) s.camera({-2.8+2*t.u,1.2,7},{-2.25,1,0},34);
-~~~
-
-Try 50 in its place. Render just the first shot. The ball should appear larger with the same travel and timing.
-
-    python guide.py my-film --shot 1
-
-| Inside a film | Meaning |
+| You need | What to install or check |
 | --- | --- |
-| t.frame, t.seconds | Frame and time since the start of the film |
-| t.shot, t.local, t.time | Zero-based shot, local frame and seconds since this cut |
-| t.u | Progress from 0 on the first frame to 1 on the last frame of a multi-frame shot |
-| s.camera | Camera position, point to look at, lens in millimetres and optional roll in radians |
-| s.box, s.tube, s.ball | Basic solid shapes for staging the scene |
-| s.group | Assignment for the ID pass |
+| Windows x64 and a GPU | Direct3D feature level 11.0 or higher. The renderer uses hardware graphics. The default encoder runs on the CPU. |
+| [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) | In Visual Studio Installer select **Desktop development with C++**. Include MSVC for x64 and a Windows SDK. A [command-line installation](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line) is enough. |
+| [Python for Windows](https://www.python.org/downloads/windows/) | Python 3.9 or newer. Use a current 64-bit Python 3 release. There are no pip packages to install. |
+| [FFmpeg for Windows](https://ffmpeg.org/download.html#build-windows) | Choose a Windows build with `libx264`. Make both `ffmpeg.exe` and `ffprobe.exe` available on PATH. Check with `ffmpeg -version` and `ffprobe -version` in a new terminal. |
 
-Use [scene.hpp](engine/scene.hpp) for the exact functions and [film.hpp](engine/film.hpp) for timing. The renderer samples frames on worker threads. Calculate an object's pose from the current time. Avoid relying on a previous frame being processed first.
+You can use the prompt templates on a Mac or Linux machine. The supplied C++ graphics code requires Windows. A browser-based Three.js setup is an option on other systems.
 
-## Taking a guide to a video model
+## 2. Play your first four seconds
 
-Write the shot list first. Prepare the look of the characters and location independently. Use the MP4 to communicate movement, angles, geography and cuts. Ask the model to invent natural body motion and surfaces from the character and location references. If one shot fails, make a new version of that shot. The local renderer neither sends nor publishes anything.
+1. Extract the entire ZIP into a writable folder, for example `C:\Films`. Open the extracted folder containing `guide.py`.
+2. Review the source, then double-click **Run Starter.cmd**. It checks your tools and builds and runs local code. It neither installs software nor uploads anything.
+3. Open **`renders\starter\starter-guide.mp4`**. Look for an orange ball, one wide shot and a closer tracking shot. The cut lands at two seconds. Expect 96 frames at 24 fps.
 
-## If a command fails
+Prefer PowerShell? Right-click inside the extracted folder, choose **Open in Terminal** and run these two commands. If your Python command is `py -3`, use that in place of `python` throughout.
 
-- If the compiler is missing, add Desktop development with C++ and a recent Windows SDK in Visual Studio Installer. Open a new terminal after installation.
-- If you see an FFmpeg or FFprobe error, check that both commands run in the same terminal. The default encoder needs libx264. If the optional NVENC command fails, remove --nv.
-- If the graphics device fails, try on Windows with a hardware adapter that supports Direct3D feature level 11.0. Remote sessions and virtual machines may expose a different device.
-- If a toolchain update leaves an old build in use, rename the local .build folder and rerun the sample. Keep your films folder.
-- If you have a Mac or Linux computer, this Windows back end would need a port. Three.js may be a better fit for a browser-based workflow.
+```powershell
+python doctor.py
+python guide.py starter
+```
 
-The repository contains the original eight source files, a documentation and setup layer, and a checksum list. The source files match the WHITEOUT test. The compiled library, finished scenes, reference art and account data are outside this repository.
+The first run compiles the shared renderer and the sample. Run the second command again to see `Reusing engine` and `Reusing film`. The JSON file beside each MP4 contains its frame count, camera cut list, export time and checksums.
+
+## 3. Direct a scene
+
+**With a coding assistant** open this folder as a local workspace, paste [PROMPT.txt](PROMPT.txt) and add your shot list. The assistant needs permission to edit the folder and run local commands. Review generated C++ before running it. Use the [five-step walkthrough](WORKFLOW.md) if you need a shot list, image prompts or a video prompt.
+
+**By hand** create a copy, then change the first lens in `films/my-film/film.cpp` from `34` to `50`. The ball should appear larger from the same camera position. Keep the original starter intact.
+
+```powershell
+python guide.py --new my-film
+```
+
+After saving the edit, run the following commands. The first prints the cuts, the second previews shot one, and the third exports the whole film.
+
+```powershell
+python guide.py my-film --info
+python guide.py my-film --shot 1
+python guide.py my-film
+```
+
+Open `renders/my-film/my-film-guide.mp4`. The default output is replaced on the next render. Use a fresh path with `--out` to keep a version.
+
+## What the download includes
+
+- The C++ renderer, shader, Python build helper, setup check, a two-shot bouncing ball scene, prompts and documentation. [MIT license](LICENSE).
+- The eight benchmark source files are unchanged. Your PC builds its own binaries locally. The finished WHITEOUT scene, character art, paid video generations and account data stay outside the starter.
+- The MP4 sets rough camera positions, framing, scale, shot length and movement. A person or coding assistant still stages the shots. The guide has no sound. A separate video model can add the final appearance, performance and sound. It can also change details or miss a cut.
+- The measured speed and cost comparisons covered **one new scene and one edit with tools already installed**. Setup, renderer development, image generation and the finished film have separate costs. [Read the test and its limits](BENCHMARK.md).
+
+## Work on one shot at a time
+
+```powershell
+python guide.py my-film --shot 2 --out renders/take-02.mp4
+python guide.py my-film --start 0 --frames 24
+python guide.py my-film --pass clean
+python guide.py my-film --pass wire
+python guide.py my-film --pass depth
+python guide.py my-film --pass ids
+```
+
+Shots start at 1 on the command line. Frame numbers start at 0. The clean pass only hides subjects when your scene checks `s.empty`. The optional `--nv` flag uses a supported NVIDIA encoder. The sample defaults to `libx264`.
+
+| Inside [film.cpp](films/starter/film.cpp) | Meaning |
+| --- | --- |
+| `t.frame`, `t.seconds` | Frame and time in the film |
+| `t.shot`, `t.local`, `t.time` | Zero-based shot, frame and time since the cut |
+| `t.u` | Progress from 0 to 1 in a multi-frame shot |
+| `s.camera` | Position, target, focal length in mm on a 36 mm gate, optional roll in radians |
+| `s.box`, `s.tube`, `s.ball` | Shapes in metres with Y up |
+| `s.group` | Object group for the ID pass |
+
+See [scene.hpp](engine/scene.hpp) for shapes and [film.hpp](engine/film.hpp) for timing. The renderer works on several frames at once. Calculate poses from the current time so the result works in any processing order.
+
+## If something goes wrong
+
+- **A command is missing.** Close and reopen your terminal after installation. Run `python doctor.py` for the list of missing prerequisites. The sample itself checks the SDK, GPU and encoder together.
+- **The compiler or SDK fails.** Modify the C++ workload in Visual Studio Installer. Try an **x64 Native Tools Command Prompt** with the same commands. If you updated the compiler, rename the local `.build` folder and run the sample again. Keep `films` intact.
+- **FFmpeg fails.** Make sure both FFmpeg and FFprobe run in the same terminal. Try the default command without `--nv` and confirm your build has `libx264`.
+- **Direct3D fails.** Check the adapter and driver on the local PC. Remote sessions and virtual machines may expose different hardware.
+- **The sample works but your film fails.** Run `python guide.py --list`, check the film name, then use `--info`. Use whole positive frame counts. Keep the camera and its target apart and avoid looking straight up or down.
+
+[Watch the original Rise walkthrough](https://www.youtube.com/watch?v=a23gfI0mVqw) for the earlier Three.js version of this workflow.

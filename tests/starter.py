@@ -91,6 +91,20 @@ def exercise(folder, samples, long_test, compare_metal):
         check(count > 150 and abs(x-bx) < 4 and abs(y-by) < 4, "Ball missing or misplaced")
     check(ball(frames[48])[0] > 4*ball(frames[47])[0], "Expected a clear cut to the closer lens")
 
+    def match(expected, path, label):
+        actual = decode(path)
+        check(len(actual) == len(expected), "Incorrect frame count for " + label)
+        worst = max(sum(abs(a-b) for a, b in zip(ref, image)) / len(ref)
+                    for ref, image in zip(expected, actual))
+        print(f"{label} worst frame mean difference {worst:.4f} / 255", flush=True)
+        check(worst < 2, "Visual mismatch for " + label)
+
+    # This clip spans a cut and ends between milliseconds. Check its timing
+    # and the last two frames in a partial batch on every platform.
+    mode = ["--renderer", "metal"] if compare_metal else []
+    clip, _ = movie("starter", "guide-f45-49", 5, "--start", "45", "--frames", "5", *mode)
+    match(frames[45:50], clip, "five-frame cut")
+
     second, track = movie("starter", "guide-shot02", 48, "--shot", "2")
     check(not track["engine_rebuilt"] and not track["film_rebuilt"], "Build cache missed")
     other = decode(second)
@@ -144,19 +158,6 @@ def exercise(folder, samples, long_test, compare_metal):
         run("--check", "--renderer", "cpu")
         run("starter", "--renderer", "unknown", fail=True)
 
-        def match(expected, path, label):
-            actual = decode(path)
-            check(len(actual) == len(expected), "Incorrect frame count for " + label)
-            worst = max(sum(abs(a-b) for a, b in zip(ref, image)) / len(ref)
-                        for ref, image in zip(expected, actual))
-            print(f"{label} worst frame mean difference {worst:.4f} / 255", flush=True)
-            check(worst < 2, "Visual mismatch for " + label)
-
-        # Verify the entire animation frame by frame and the order of the last
-        # two frames in a partial batch that spans the cut.
-        metal, _ = movie("starter", "guide-f45-49", 5, "--start", "45", "--frames", "5",
-                         "--renderer", "metal")
-        match(frames[45:50], metal, "explicit Metal")
         cpu, cpu_data = movie("starter", "guide", 96, "--renderer", "cpu")
         check(cpu_data["film_source"] == base["film_source"], "Changed the film")
         match(frames, cpu, "CPU vs Metal")

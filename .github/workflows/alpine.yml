@@ -1,0 +1,114 @@
+name: Alpine on Metal
+on:
+  push:
+    branches: [codex/starter-v1-1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    name: ${{ matrix.machine }} / ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: Apple Silicon
+            runner: macos-15
+            cpu: arm64
+          - machine: Intel
+            runner: macos-15-intel
+            cpu: x86_64
+          - machine: Apple Silicon
+            runner: macos-26
+            cpu: arm64
+          - machine: Intel
+            runner: macos-26-intel
+            cpu: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check architecture and original C++ film
+        run: |
+          sw_vers
+          test "$(uname -m)" = "${{ matrix.cpu }}"
+          uname -m
+          python3 --version
+          xcrun clang++ --version
+          xcrun clang++ -std=c++17 -fdeclspec -Wno-ignored-attributes -Iengine -fsyntax-only films/starter/film.cpp
+      - name: Install FFmpeg with Homebrew
+        if: matrix.cpu == 'arm64'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: brew install ffmpeg
+      - name: Get an Intel build of FFmpeg with libx264
+        if: matrix.cpu == 'x86_64'
+        id: tools
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
+        with:
+          environment-name: movie-tools
+          create-args: -c conda-forge ffmpeg=9=gpl_*
+          init-shell: none
+      - name: Use the Intel binaries
+        if: matrix.cpu == 'x86_64'
+        env:
+          MOVIE_TOOLS: ${{ steps.tools.outputs.environment-path }}
+        run: echo "$MOVIE_TOOLS/bin" >> "$GITHUB_PATH"
+      - name: Check H.264 encoder and FFprobe
+        run: |
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -hide_banner -encoders | grep ' libx264 '
+          ffprobe -version | sed -n '1p'
+      - name: Render Alpine using Metal and verify both passes
+        run: |
+          python3 mac_guide.py --check
+          python3 mac_guide.py --list
+          python3 mac_guide.py alpine --info
+          python3 mac_guide.py alpine --renderer metal
+          python3 mac_guide.py alpine --pass wire --renderer metal
+          python3 mac_guide.py alpine --renderer cpu --frames 5
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          p=pathlib.Path('renders/alpine')
+          for stem, count, renderer in [('guide',120,'metal'),('wire',120,'metal'),('guide-f0-4',5,'cpu')]:
+              path=p/('alpine-'+stem+'.mp4')
+              meta=json.loads(path.with_suffix('.json').read_bytes())
+              print(meta['adapter'],stem,meta['frames'],meta['fps'],meta['video']['duration'])
+              assert meta['renderer']==renderer and meta['frames']==count and meta['fps']==24
+              assert meta['mp4_sha256']==hashlib.sha256(path.read_bytes()).hexdigest()
+              assert abs(float(meta['video']['duration'])-count/24)<.00001
+              w,h=192,108
+              rgb=subprocess.check_output(['ffmpeg','-v','error','-i',path,'-vf','scale=192:108:flags=area','-pix_fmt','rgb24','-f','rawvideo','pipe:1'])
+              size=w*h*3
+              assert len(rgb)==count*size
+              if stem=='wire':
+                  assert max(rgb)>50
+                  continue
+              counts=[]
+              for i in range(count):
+                  im=rgb[i*size:(i+1)*size]
+                  counts.append(sum(1 for a,b,c in zip(im[::3],im[1::3],im[2::3]) if a>115 and a>b+60 and a>c+60))
+              print('Orange pixels',min(counts),max(counts))
+              assert min(counts)>100
+              if count==120:
+                  assert len({hashlib.sha256(rgb[i*size:(i+1)*size]).digest() for i in range(count)})==count
+                  delta=lambda a,b:sum(abs(x-y) for x,y in zip(a,b))/size
+                  steps=[delta(rgb[(i-1)*size:i*size],rgb[i*size:(i+1)*size]) for i in range(1,count)]
+                  seam=delta(rgb[-size:],rgb[:size])
+                  print('Loop seam',seam,'maximum adjacent difference',max(steps))
+                  assert seam < 1.25*max(steps)
+          PY
+      - name: Verify the original starter, CPU fallback and long export
+        run: python3 tests/starter.py --compare-metal --long
+      - name: Save sample output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: alpine-${{ matrix.runner }}-${{ matrix.cpu }}
+          path: |
+            renders/alpine/alpine-guide.mp4
+            renders/alpine/alpine-guide.json
+          if-no-files-found: error
+          retention-days: 2

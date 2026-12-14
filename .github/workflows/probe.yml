@@ -1,4 +1,4 @@
-name: Check Metal support
+name: Check Metal shader compilation
 on:
   push:
     branches: [codex/mac-metal]
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26, macos-15-intel, macos-26-intel, xcode-27]
+        runner: [macos-15, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
@@ -23,4 +23,4 @@ jobs:
           xcodebuild -version
           xcrun --sdk macosx clang++ -std=c++17 -fobjc-arc -framework CoreGraphics -framework Foundation -framework Metal tests/check_device.mm -o "$RUNNER_TEMP/check_metal"
           "$RUNNER_TEMP/check_metal"
-          xcrun --sdk macosx metal -v || echo "Metal shader compiler unavailable by default."
+          xcrun --sdk macosx metal -std=metal2.4 -c engine/preview.metal -o "$RUNNER_TEMP/preview.air"

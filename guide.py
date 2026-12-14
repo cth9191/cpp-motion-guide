@@ -77,6 +77,9 @@ def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destinati
     args=[target,str(start),str(count),str(layers[layer]),'1' if layer=='clean' else '0']
     options=['-preset','p4','-tune','hq','-rc','constqp','-qp','14'] if nv else ['-preset','fast','-threads','8','-crf','14']
     cmd=['ffmpeg','-v','error','-nostdin','-y','-f','rawvideo','-framerate',str(fps),'-pixel_format','rgb24','-video_size','1920x1080','-i','pipe:0','-vf','scale=out_color_matrix=bt709:flags=lanczos,format=yuv420p','-an','-c:v',encoder,*options,'-color_primaries','bt709','-colorspace','bt709','-color_trc','bt709','-movflags','+faststart']
+    # A 1 kHz MP4 movie clock rounds some partial shots (e.g. 5 frames at 24 fps).
+    # Keep the original muxer settings for durations already exact in milliseconds.
+    if (count*1000)%fps:cmd.extend(['-movie_timescale',str(fps*1000)])
     with tempfile.TemporaryDirectory(prefix='render-',dir=dst.parent) as tmp:
         path=Path(tmp)/'output.mp4'
         begin=time.perf_counter()

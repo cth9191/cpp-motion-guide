@@ -16,7 +16,11 @@ With the renderer ready, C++ took **29% less time** and had **36% lower estimate
 
 We had already developed a Windows renderer for an earlier project. Adapting it into a reusable starter took about eight minutes from the first reusable source file to the tested ZIP, based on file timestamps. Earlier development overlapped with making that first film. We have no separate from-scratch time for the entire renderer.
 
-The C++ run started with a compiled shared library, a build helper and a two-shot ball sample. The public ZIP supplies the same eight source files. The first local run builds the library. Each workflow had its tools installed and started without a finished scene. Three.js and Blender used their own toolchains. We did not test an equally customized Three.js starter. The results apply to these setups.
+The C++ run started with a compiled shared library, a build helper and a two-shot ball sample. The [original Windows ZIP](https://github.com/cth9191/cpp-motion-guide/releases/download/v1.0.0/cpp-motion-guide.zip) supplies the same eight source files. On a fresh PC, the first run builds the library.
+
+The current starter adds Mac support and corrects MP4 timing for clips that end between milliseconds. The original 25-second Windows export keeps its settings. These timings cover Windows only.
+
+Each workflow had its tools installed and started without a finished scene. Three.js and Blender used their own toolchains. We did not test an equally customized Three.js starter. The results apply to these setups.
 
 ### What the clock covered
 

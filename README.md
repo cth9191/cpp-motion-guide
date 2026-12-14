@@ -8,14 +8,14 @@ Plan a short film with simple 3D shapes, camera moves and cuts. Preview a silent
 
 | Computer | Renderer | First command after setup |
 | --- | --- | --- |
-| Mac, Apple Silicon or Intel | C++ on the CPU | `python3 mac_guide.py --check` |
+| Mac, Apple Silicon or Intel | Metal on the GPU, with a CPU fallback | `python3 mac_guide.py --check` |
 | Windows x64 | Direct3D 11 on the GPU | `python doctor.py` |
 
 Both use the same `films/starter/film.cpp`. The WHITEOUT speed and cost comparison used the **Windows GPU version**. The sample needs no GitHub login, API key, AI subscription or video credits.
 
 ## Mac quick start
 
-1. [Download the full project](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip) and double-click the ZIP. Use this download if you only see `Run Starter.cmd` and no `mac_guide.py`.
+1. [Download the full project](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip) and double-click the ZIP. If you already have the older starter, extract the new ZIP to a fresh folder. Copy your own film folders into `films/`. Keep the new `engine/` and `mac_guide.py` together.
 2. Open Terminal. Type `cd` followed by a space, drag the extracted folder into Terminal and press Return. You should be in the folder containing `mac_guide.py`.
 3. You need [Apple's command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/), Python 3.9+ and [FFmpeg](https://ffmpeg.org/download.html#build-mac) with `libx264` and `ffprobe`. If you already have them, go straight to the commands.
 
@@ -45,9 +45,25 @@ python3 mac_guide.py starter
 open renders/starter/starter-guide.mp4
 ```
 
-You should see a bouncing orange ball. At two seconds the wide view cuts to a close tracking shot. The sample lasts four seconds, 96 frames at 24 fps. The first run compiles the CPU renderer and the film. Later scene edits reuse the renderer.
+You should see a bouncing orange ball. At two seconds the wide view cuts to a close tracking shot. The sample lasts four seconds, 96 frames at 24 fps. The first run compiles the renderer and film. Later scene edits reuse the renderer.
 
-Tested on **macOS 15 and 26**, on both Apple Silicon and Intel. [All four tests](https://github.com/cth9191/cpp-motion-guide/actions/runs/49207306147) checked the two-shot starter, a single-shot export, four extra passes, a 30 fps edit and a 25-second test film.
+**The default command uses Metal.** Terminal prints `Metal /` followed by the device name when the GPU draws the frames. If Metal is unavailable, you’ll see the reason and the launcher will retry on the CPU. The JSON file next to the MP4 records `renderer`, `adapter` and `export_seconds`. FFmpeg encodes the MP4 on the CPU in both modes.
+
+<details>
+<summary>Choose a renderer or check GPU support</summary>
+
+The default is `--renderer auto`. To require the GPU, run the first command below. It stops with an error if Metal fails. The second command forces the CPU. Both use the same film, framing and cut times.
+
+```sh
+python3 mac_guide.py starter --renderer metal --out renders/metal.mp4
+python3 mac_guide.py starter --renderer cpu --out renders/cpu.mp4
+```
+
+Use fresh filenames with `--out`. To check both renderers and the fallback in a temporary project, run `python3 tests/starter.py --compare-metal --long`.
+
+</details>
+
+[Mac tests](https://github.com/cth9191/cpp-motion-guide/actions/runs/49209557745) on macOS 15 and 26 covered Apple Silicon and Intel. We compared Metal and CPU frames, checked the fallback and exported a 25-second, 12-shot test film. The hosted Macs used Apple’s virtual GPU. On short clips the CPU sometimes finished first. To time your own Mac, render your scene once in each mode, repeat, then compare `export_seconds` in the JSON files.
 
 ### Mac prompt for your own film
 
@@ -66,13 +82,14 @@ Plan the cuts in whole frames.
 Run python3 mac_guide.py my-film --info, preview a shot with --shot 1,
 then export the whole guide with python3 mac_guide.py my-film. Substitute
 the name you chose. Inspect both sides of every cut in the actual MP4.
-Fix unclear staging and render again. Give me the MP4 path, shot list and
-replay command. Keep this local and stop before any AI video generation.
+Fix unclear staging and render again. Give me the MP4 path, shot list,
+replay command and the renderer and adapter recorded in the JSON file.
+Keep this local and stop before any AI video generation.
 
 My brief and shot list go here.
 ```
 
-On Mac, use `python3 mac_guide.py` in place of `python guide.py` in the examples below. Only the Windows version supports `--nv`. If you only have the old ZIP, you can also use the [original conversion prompt](#mac-conversion-prompt).
+On Mac, use `python3 mac_guide.py` in place of `python guide.py` in the examples below. Only the Windows version supports `--nv`. If you only have the old ZIP, you can also use the [conversion prompt](#mac-conversion-prompt).
 
 ## Windows quick start
 
@@ -136,8 +153,8 @@ Open `renders/my-film/my-film-guide.mp4`. The default output is replaced on the 
 
 ## What the download includes
 
-- The Windows GPU and Mac CPU renderers, local build tools, two-shot ball scene, prompts and documentation. [MIT license](LICENSE).
-- The eight Windows benchmark source files are unchanged. Both launchers build locally. The finished WHITEOUT scene, character art, paid video generations and account data stay outside the starter.
+- The Windows Direct3D 11 renderer, Mac Metal and CPU renderers, local build tools, two-shot ball scene, prompts and documentation. [MIT license](LICENSE).
+- The Windows renderer and starter scene are unchanged. The shared exporter now preserves fractional milliseconds in short MP4 previews. Both launchers build locally. The finished WHITEOUT scene, character art, paid video generations and account data stay outside the starter.
 - The MP4 sets rough camera positions, framing, scale, shot length and movement. A person or coding assistant still stages the shots. The guide has no sound. A separate video model can add the final appearance, performance and sound. It can also change details or miss a cut.
 - The measured speed and cost comparisons covered **one new scene and one edit with tools already installed**. Setup, renderer development, image generation and the finished film have separate costs. [Read the test and its limits](BENCHMARK.md).
 
@@ -169,10 +186,10 @@ See [scene.hpp](engine/scene.hpp) for shapes and [film.hpp](engine/film.hpp) for
 
 ## Mac conversion prompt
 
-**Already have `mac_guide.py`?** Use the [tested Mac version](#mac-quick-start) above. This prompt is for anyone who wants to adapt their own copy of the [older Windows-only ZIP](https://github.com/cth9191/cpp-motion-guide/releases/download/v1.0.0/cpp-motion-guide.zip). Open the folder containing `guide.py` in your coding assistant.
+**Starting fresh?** The [current download](#mac-quick-start) already includes Metal and a CPU fallback. This prompt is for anyone who wants to adapt their own copy of the [older Windows-only ZIP](https://github.com/cth9191/cpp-motion-guide/releases/download/v1.0.0/cpp-motion-guide.zip). Open the folder containing `guide.py` in your coding assistant.
 
 <details>
-<summary>Copy the original Windows-to-Mac conversion prompt</summary>
+<summary>Copy the Windows-to-Mac conversion prompt</summary>
 
 ```text
 I'm on macOS. Help me run this C++ motion guide locally.
@@ -185,11 +202,12 @@ Check for Apple Clang with C++17, Python 3.9+, ffmpeg with libx264 and
 ffprobe. If something is missing, show me the install steps and wait.
 Keep everything local. No cloud video jobs.
 
-If needed, add a separate mac_guide.py and a portable C++ CPU renderer.
-Reuse the film's real geometry, camera math and shot list. Replace the
-Windows DLL, Direct3D and HLSL path with a local build using clang++.
-Handle the near plane, depth, flat shading and fog. Pipe RGB frames
-into FFmpeg. Support --new, --info, --shot and full-film export.
+If needed, add a separate mac_guide.py. Reuse the C++ scene geometry,
+camera math and shots. Use Apple Clang and an offscreen Metal renderer
+for the Mac. Port the HLSL shading to Metal, including depth, clipping,
+shadows and fog. Pipe RGB frames into FFmpeg. Keep a C++ CPU fallback.
+Support --new, --info, --shot and full-film export. Report which renderer
+drew the frames. Make --renderer metal fail clearly if it cannot use the GPU.
 
 Run the unmodified starter. Verify the MP4 with ffprobe. It should be
 silent H.264, 1920x1080, 24 fps, exactly 96 frames. Inspect frames
@@ -204,6 +222,7 @@ Fix any issues. Give me the output path and commands for my own film.
 
 - **A command is missing.** Close and reopen your terminal after installation. Run `python3 mac_guide.py --check` on Mac or `python doctor.py` on Windows.
 - **Mac cannot find the SDK.** Run `xcrun --sdk macosx clang++ --version`. If that fails, check your [Apple developer tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) and make sure installation has finished.
+- **Mac renders on the CPU.** Look for the Metal error above the retry message. Check that `engine/metal.mm` and `engine/preview.metal` are present. Test the device with `python3 mac_guide.py starter --renderer metal --frames 1`. The `--check` command alone verifies the tools.
 - **The Windows compiler or SDK fails.** Modify the C++ workload in Visual Studio Installer. Try an **x64 Native Tools Command Prompt** with the same commands. If you updated the compiler, rename the local `.build` folder and run the sample again. Keep `films` intact.
 - **FFmpeg fails.** Make sure both FFmpeg and FFprobe run in the same terminal. Try the default command without `--nv` and confirm your build has `libx264`.
 - **Direct3D fails.** Check the adapter and driver on the local PC. Remote sessions and virtual machines may expose different hardware.

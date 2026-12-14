@@ -56,3 +56,10 @@ jobs:
           ffmpeg -version | sed -n '1p'
           ffmpeg -hide_banner -encoders | grep ' libx264 '
           ffprobe -version | sed -n '1p'
+      - name: Render the original film natively
+        run: |
+          python3 mac_guide.py --check
+          python3 mac_guide.py starter --info
+          python3 mac_guide.py starter
+          python3 mac_guide.py starter --shot 2
+          cat renders/starter/starter-guide.json

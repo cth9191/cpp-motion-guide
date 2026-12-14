@@ -1,0 +1,58 @@
+name: Mac motion guide
+on:
+  push:
+    branches: [codex/mac-motion-guide]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    name: ${{ matrix.machine }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: Apple Silicon
+            runner: macos-15
+            cpu: arm64
+          - machine: Intel
+            runner: macos-15-intel
+            cpu: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check architecture and original C++ film
+        run: |
+          sw_vers
+          test "$(uname -m)" = "${{ matrix.cpu }}"
+          uname -m
+          python3 --version
+          xcrun clang++ --version
+          xcrun clang++ -std=c++17 -fdeclspec -Wno-ignored-attributes -Iengine -fsyntax-only films/starter/film.cpp
+      - name: Install FFmpeg with Homebrew
+        if: matrix.cpu == 'arm64'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: brew install ffmpeg
+      - name: Get an Intel build of FFmpeg with libx264
+        if: matrix.cpu == 'x86_64'
+        id: tools
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
+        with:
+          environment-name: movie-tools
+          create-args: -c conda-forge ffmpeg=9=gpl_*
+          init-shell: none
+      - name: Use the Intel binaries
+        if: matrix.cpu == 'x86_64'
+        env:
+          MOVIE_TOOLS: ${{ steps.tools.outputs.environment-path }}
+        run: echo "$MOVIE_TOOLS/bin" >> "$GITHUB_PATH"
+      - name: Check H.264 encoder and FFprobe
+        run: |
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -hide_banner -encoders | grep ' libx264 '
+          ffprobe -version | sed -n '1p'

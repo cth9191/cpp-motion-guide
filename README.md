@@ -4,9 +4,11 @@ Block out a short film with simple 3D shapes, camera moves and cuts. Watch the t
 
 **[Download the starter ZIP](https://github.com/cth9191/cpp-motion-guide/releases/latest/download/cpp-motion-guide.zip)** &nbsp; / &nbsp; **[WHITEOUT prompts and templates](WHITEOUT.md)** &nbsp; / &nbsp; [Five-step walkthrough](WORKFLOW.md) &nbsp; / &nbsp; [What the benchmark measured](BENCHMARK.md)
 
-**Windows x64 only.** The sample renders a silent, 1920 × 1080 H.264 MP4 locally. It needs a hardware Direct3D 11 adapter and the tools below. No GitHub account, API key, AI subscription or video credits are needed to run the sample.
+**[On a Mac? Copy this conversion prompt](#mac-conversion-prompt)**
 
-## 1. Get the tools
+**The downloadable renderer is for Windows x64.** The sample renders a silent, 1920 × 1080 H.264 MP4 locally. It needs a hardware Direct3D 11 adapter and the tools below. No GitHub account, API key, AI subscription or video credits are needed to run the sample.
+
+## 1. Get the Windows tools
 
 | You need | What to install or check |
 | --- | --- |
@@ -14,8 +16,6 @@ Block out a short film with simple 3D shapes, camera moves and cuts. Watch the t
 | [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) | In Visual Studio Installer select **Desktop development with C++**. Include MSVC for x64 and a Windows SDK. A [command-line installation](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line) is enough. |
 | [Python for Windows](https://www.python.org/downloads/windows/) | Python 3.9 or newer. Use a current 64-bit Python 3 release. There are no pip packages to install. |
 | [FFmpeg for Windows](https://ffmpeg.org/download.html#build-windows) | Choose a Windows build with `libx264`. Make both `ffmpeg.exe` and `ffprobe.exe` available on PATH. Check with `ffmpeg -version` and `ffprobe -version` in a new terminal. |
-
-You can use the prompt templates on a Mac or Linux machine. The supplied C++ graphics code requires Windows. A browser-based Three.js setup is an option on other systems.
 
 ## 2. Play your first four seconds
 
@@ -82,6 +82,36 @@ Shots start at 1 on the command line. Frame numbers start at 0. The clean pass o
 | `s.group` | Object group for the ID pass |
 
 See [scene.hpp](engine/scene.hpp) for shapes and [film.hpp](engine/film.hpp) for timing. The renderer works on several frames at once. Calculate poses from the current time so the result works in any processing order.
+
+## Mac conversion prompt
+
+The [Windows ZIP](https://github.com/cth9191/cpp-motion-guide/releases/latest/download/cpp-motion-guide.zip) uses Direct3D 11. On a Mac, extract the ZIP and open the **folder containing `guide.py`** in Codex or another coding assistant. Paste this prompt first. It asks the assistant to make and test a local C++ version using your Mac's CPU. The Windows benchmark only applies to the original GPU version.
+
+```text
+I'm on macOS. Help me run this C++ motion guide locally.
+
+Read guide.py, engine/api.hpp, engine/film.hpp, engine/scene.hpp,
+engine/preview.hlsl and films/starter/film.cpp. Keep the Windows renderer
+and sample film intact. If a Mac launcher already exists, test it first.
+
+Check for Apple Clang with C++17, Python 3.9+, ffmpeg with libx264 and
+ffprobe. If something is missing, show me the install steps and wait.
+Keep everything local. No cloud video jobs.
+
+If needed, add a separate mac_guide.py and a portable C++ CPU renderer.
+Reuse the film's real geometry, camera math and shot list. Replace the
+Windows DLL, Direct3D and HLSL path with a local build using clang++.
+Handle the near plane, depth, flat shading and fog. Pipe RGB frames
+into FFmpeg. Support --new, --info, --shot and full-film export.
+
+Run the unmodified starter. Verify the MP4 with ffprobe. It should be
+silent H.264, 1920x1080, 24 fps, exactly 96 frames. Inspect frames
+0, 47, 48 and 95. The orange ball goes from a wide shot to a tracking
+shot at 2 seconds. Export shot 2 alone and verify it has 48 frames.
+Fix any issues. Give me the output path and commands for my own film.
+```
+
+Once the sample works, use the [shot list and reference prompts](WORKFLOW.md) with your Mac launcher. [Apple's command line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) and [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) cover the compiler and video tools.
 
 ## If something goes wrong
 

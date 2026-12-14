@@ -1,8 +1,12 @@
 # From an idea to a motion guide
 
-Start with the [Mac setup](README.md#mac-quick-start) or [Windows setup](README.md#windows-quick-start). These prompts work with a coding assistant that can edit files and run local commands. The [Rise walkthrough](https://www.youtube.com/watch?v=a23gfI0mVqw) used Three.js for step 2. This version uses the C++ kit.
+[Get the starter](README.md) · [Watch the C++ tutorial](https://www.youtube.com/watch?v=ezoixH2YtUQ) · [Copy the WHITEOUT examples](WHITEOUT.md)
+
+Start with [Mac setup](README.md#mac-quick-start) or [Windows setup](README.md#windows-quick-start). Use a coding assistant that can edit files and run local commands. The sample scenes run locally. A separate video model produces the finished film.
 
 ## 1. Write the shot list
+
+[Watch this step at 4:31](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=271s)
 
 Pick a detail you want the viewer to notice and decide when they should notice it. In a snowstorm, for example, an empty patch of white can become an eye. Keep the camera still while the weather changes.
 
@@ -25,7 +29,9 @@ For a 25-second movie at 24 fps, the rows must add up to **600 frames**. Give a 
 
 ## 2. Build the greybox
 
-Open the extracted folder in your coding assistant. Paste the [Mac prompt](README.md#mac-prompt-for-your-own-film) or [Windows prompt](PROMPT.txt) with your approved table. Start with the simplest shapes that tell you where to look.
+[Watch this step at 5:51](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=351s)
+
+Open the extracted folder in your coding assistant. Copy the [starter prompt for Mac and Windows](README.md#direct-your-own-film) and add your approved shot list. Start with the simplest shapes that tell you where to look.
 
 - Watch the MP4 at normal speed with the sound off. Can you follow the action?
 - Check the first, middle and last frames of the important shots. Check both sides of cuts.
@@ -33,6 +39,8 @@ Open the extracted folder in your coding assistant. Paste the [Mac prompt](READM
 - Preview one shot with `python3 mac_guide.py my-film --shot 4` on Mac or `python guide.py my-film --shot 4` on Windows. Substitute your film name and an existing shot number. Re-export the full guide once you like the change.
 
 ## 3. Create the look independently
+
+[Watch this step at 8:07](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=487s)
 
 Use your preferred image tool. Each reference should answer one question. Make a consistent character sheet, a separate creature or object sheet, then an empty location. Add an insert only if the detail matters to the story. Save them in upload order.
 
@@ -46,6 +54,8 @@ The light comes from [source]. Describe what falls into shadow.
 Use text and selected appearance references for these images. Leave the blockout out of the image prompt so a placeholder sphere can become a living eye. Reuse the minimum earlier references needed for continuity.
 
 ## 4. Give each input a job
+
+[Watch this step at 9:13](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=553s)
 
 Choose a video model that accepts a motion reference alongside still images. Check its file limits, reference labels, duration and current price. HappyWan through Higgsfield was used for the example. Another model may require shorter clips or different labels.
 
@@ -84,8 +94,12 @@ Check subject identity, screen position and cut timing against the references.
 
 ## 5. Render a draft and fix the weak shot
 
+[Watch this step at 10:30](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=630s)
+
 Start with one low-resolution draft. Compare the cut points and the story against your guide before paying for more. Ask for the current credit estimate first. Keep local preparation and cloud generation separate.
 
 If an eye is visible too early, take an empty opening frame and the revealed closing frame. Use a model that supports both endpoints. Ask for a short, continuous shot with a fixed foreground. Let snow thin gradually until the pupil becomes clear. Cut the best section into the draft.
 
 For a timing change, adjust the C++ guide for that shot and use the short export as the new motion reference. Lock the edit before final delivery. Upscaling keeps an approved sequence of frames. A fresh high-resolution generation can change the performance, so review it again.
+
+[Watch WHITEOUT at 13:41](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=821s) · [Compare the earlier Three.js workflow](https://www.youtube.com/watch?v=a23gfI0mVqw)

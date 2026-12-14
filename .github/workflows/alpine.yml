@@ -1,7 +1,5 @@
 name: Alpine on Metal
 on:
-  push:
-    branches: [codex/starter-v1-1]
   workflow_dispatch:
 permissions:
   contents: read

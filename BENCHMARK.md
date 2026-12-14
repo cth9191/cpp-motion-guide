@@ -1,5 +1,7 @@
 # What we timed
 
+[Starter](README.md) · [Watch the comparison](https://www.youtube.com/watch?v=ezoixH2YtUQ) · [Read the exact brief and revision](WHITEOUT.md#2-motion-guide)
+
 ## WHITEOUT, same model and three tools
 
 One PC, one 25-second brief, 12 shots at 24 fps and one matching edit. Each workflow started in a separate session with GPT-6.3 Astra in Codex, High reasoning and Fast requested. The output was a silent 600-frame, 1920 × 1080 motion guide. The final creative edit later used 11 shots.

@@ -1,5 +1,7 @@
 # WHITEOUT prompts
 
+[Get the starter](README.md) · [Watch the tutorial](https://www.youtube.com/watch?v=ezoixH2YtUQ) · [See the final film](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=821s)
+
 I used a rough C++ video to plan the camera moves and cuts, then gave HappyWan nine images to show what the world should look like. The final film runs 25 seconds.
 
 Copy a template and fill in the brackets. Open any **WHITEOUT** example to see what I used. Bring your own images and motion guide.
@@ -48,9 +50,9 @@ We cut the original twelfth shot to hold the wide view longer. The replacement f
 
 ## 2. Motion guide
 
-**Mac** — Follow the [Mac quick start](README.md#mac-quick-start) and copy the [Mac prompt](README.md#mac-prompt-for-your-own-film). Add your shot list.
+**Using the current starter?** Copy the [Mac and Windows prompt](README.md#direct-your-own-film) and add your shot list. The same prompt works on either platform.
 
-**Windows** — Open the [starter](README.md#windows-quick-start) in your coding assistant. Replace the last line of the prompt below with your shot list.
+The original Windows prompt from the walkthrough is below.
 
 ```text
 I have a Windows C++ camera guide installed in this folder. Read README.md, films/starter/film.cpp and engine/scene.hpp. Keep the renderer, build helper and starter unchanged.
@@ -393,6 +395,8 @@ The same man, wreck, animal and weather throughout. Shot 4 begins as empty mist.
 </details>
 
 ## 5. Fixing one shot
+
+[Watch the two fixes at 10:30](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=630s)
 
 ### Reveal with a first and last frame
 

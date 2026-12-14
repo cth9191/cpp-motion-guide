@@ -10,7 +10,27 @@
 
 Give the video model your MP4 for timing and stills for the look. [Watch WHITEOUT · 25s](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=821s).
 
-## Run your first scene
+## Quick start with AI
+
+Open an empty folder or the unzipped project in **Codex** or **Claude Code**. Paste the prompt for your computer into chat. You'll get a five-second MP4 of the flight in the banner.
+
+**Mac**
+
+```text
+On my Mac, download https://github.com/cth9191/cpp-motion-guide if needed. Run python3 mac_guide.py --check, then python3 mac_guide.py alpine. Ask before installing tools. Open the MP4 and tell me whether it rendered on Metal or CPU.
+```
+
+**Windows**
+
+```text
+On Windows, download https://github.com/cth9191/cpp-motion-guide if needed. Run python doctor.py, then python guide.py alpine. Ask before installing tools. Open the MP4 and tell me which GPU rendered it.
+```
+
+Already have a shot list? [Skip to the prompt for your own film](#direct-your-own-film).
+
+<a name="run-your-first-scene"></a>
+
+## Run the demo from a terminal
 
 [Download the ZIP](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip), extract it and open the folder containing `guide.py`. Both examples run locally with **no API key, subscription or credits**.
 

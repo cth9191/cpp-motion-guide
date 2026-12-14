@@ -2,7 +2,7 @@
 
 Block out a short film with simple 3D shapes, camera moves and cuts. Watch the timing before you spend video credits. This is the Windows starter used for the **WHITEOUT** comparison on Chase AI.
 
-**[Download the starter ZIP](https://github.com/cth9191/cpp-motion-guide/releases/latest/download/cpp-motion-guide.zip)** &nbsp; / &nbsp; [Five steps and copyable prompts](WORKFLOW.md) &nbsp; / &nbsp; [What the benchmark measured](BENCHMARK.md)
+**[Download the starter ZIP](https://github.com/cth9191/cpp-motion-guide/releases/latest/download/cpp-motion-guide.zip)** &nbsp; / &nbsp; **[WHITEOUT prompts and templates](WHITEOUT.md)** &nbsp; / &nbsp; [Five-step walkthrough](WORKFLOW.md) &nbsp; / &nbsp; [What the benchmark measured](BENCHMARK.md)
 
 **Windows x64 only.** The sample renders a silent, 1920 × 1080 H.264 MP4 locally. It needs a hardware Direct3D 11 adapter and the tools below. No GitHub account, API key, AI subscription or video credits are needed to run the sample.
 

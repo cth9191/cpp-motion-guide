@@ -1,7 +1,22 @@
-I have a Windows C++ camera guide installed in this folder. Read README.md, films/starter/film.cpp and engine/scene.hpp. Keep the renderer, build helper and starter unchanged.
+Turn my shot list into a silent 1080p motion guide using this repository.
 
-Use my brief below to build a new native 3D motion guide. Create a new film with python guide.py --new followed by a unique lowercase film name. Put the scene in that film folder. Use simple shapes for blocking. Make the camera, cut timing, scale and direction clear. Keep the silhouettes legible at a small size. Plan the cuts in whole frames. Give the body, head, and eyes separate motion when the action calls for it.
+Read README.md, films/starter/film.cpp and engine/scene.hpp. Detect my OS.
+On Mac, check the tools with python3 mac_guide.py --check and use
+python3 mac_guide.py for the commands below. Let it select Metal or CPU.
+On Windows, run python doctor.py and use python guide.py.
+If a tool is missing, tell me which one and link its setup step.
 
-Run python guide.py followed by the film name. Check the actual encoded movie at the start, middle and end of each shot, and on both sides of each cut. Fix any issues and render again. Include the final MP4 path, cut list, code and an exact command to replay it. Report elapsed authoring time separately from the export timing in the render JSON. This is a local guide. Leave cloud generation for a separate request.
+Use --new with a unique lowercase name. Edit only that new film folder.
+Block the action with simple shapes and clear silhouettes. Set each camera
+position, lens and move. Keep scale and screen direction consistent.
+Use whole frames and check that the shots add up to the requested length.
 
-My brief goes here.
+Run the launcher with the film name and --info. Preview the hardest shot
+with --shot N,
+then render the full film. Inspect the start, middle and end of each shot
+and both sides of every cut in the MP4. Fix unclear action and render again.
+
+Return the MP4 path, shot timings, renderer, export time and replay command.
+Keep authoring time separate from export time. Stop before any cloud job.
+
+My idea, duration and shot list go here.

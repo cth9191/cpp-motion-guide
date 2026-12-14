@@ -62,8 +62,8 @@ jobs:
           ffmpeg -version | sed -n '1p'
           ffmpeg -hide_banner -encoders | grep ' libx264 '
           ffprobe -version | sed -n '1p'
-      - name: Check the sample, revisions, passes and a 25-second export
-        run: python3 tests/starter.py --samples samples --long
+      - name: Check the sample, 25-second export, Metal vs CPU frames and fallback
+        run: python3 tests/starter.py --samples samples --long --compare-metal
       - name: Verify that the default chose Metal
         run: |
           python3 - <<'PY'

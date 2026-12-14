@@ -37,7 +37,7 @@ def ball(frame):
     return count, x/max(1, count), y/max(1, count)
 
 
-def exercise(folder, samples, long_test):
+def exercise(folder, samples, long_test, compare_metal):
     for file in ["guide.py", "mac_guide.py", "engine", "films/starter"]:
         p = ROOT/file
         dst = folder/file
@@ -67,7 +67,12 @@ def exercise(folder, samples, long_test):
         streams = json.loads(sp.check_output(["ffprobe", "-v", "error", "-of", "json", "-show_entries",
                                               "stream=codec_type", mp4]))["streams"]
         check(streams == [{"codec_type": "video"}], "Expected silent video")
-        print(mp4.name, frames, "frames,", data["fps"], "fps,", data["adapter"], flush=True)
+        if compare_metal:
+            expected = args[args.index("--renderer")+1] if "--renderer" in args else "metal"
+            prefix = "Metal / " if expected == "metal" else "CPU "
+            check(data["renderer"] == expected and data["adapter"].startswith(prefix),
+                  "Unexpected renderer " + data["adapter"])
+        print(mp4.name, frames, "frames,", data["fps"], "fps,", data["adapter"], data["export_seconds"], "s", flush=True)
         return mp4, data
 
     if mac:
@@ -93,9 +98,11 @@ def exercise(folder, samples, long_test):
         error = sum(abs(a-b) for a, b in zip(frames[48+i], other[i])) / len(other[i])
         check(error < 2, "The shot preview changed the action")
     hashes = set()
+    passes = {}
     for layer in ["clean", "wire", "ids", "depth"]:
         path, info = movie("starter", layer+"-f47-48", 2, "--pass", layer, "--start", "47", "--frames", "2")
         images = decode(path)
+        passes[layer] = images
         check(len(images) == 2 and all(max(im)-min(im) > 10 for im in images), "Blank pass")
         if layer == "clean":
             check(ball(images[1])[0] < 5, "Clean pass retained the ball")
@@ -132,6 +139,47 @@ def exercise(folder, samples, long_test):
         check(len(full["shots"]) == 12 and full["fps"] == 24 and
               float(full["video"]["duration"]) == 25 and
               full["film_rebuilt"] and not full["engine_rebuilt"], "Bad 25-second export")
+
+    if compare_metal:
+        run("--check", "--renderer", "cpu")
+        run("starter", "--renderer", "unknown", fail=True)
+
+        def match(expected, path, label):
+            actual = decode(path)
+            check(len(actual) == len(expected), "Incorrect frame count for " + label)
+            worst = max(sum(abs(a-b) for a, b in zip(ref, image)) / len(ref)
+                        for ref, image in zip(expected, actual))
+            print(f"{label} worst frame mean difference {worst:.4f} / 255", flush=True)
+            check(worst < 2, "Visual mismatch for " + label)
+
+        # Verify the entire animation frame by frame and the order of the last
+        # two frames in a partial batch that spans the cut.
+        metal, _ = movie("starter", "guide-f45-49", 5, "--start", "45", "--frames", "5",
+                         "--renderer", "metal")
+        match(frames[45:50], metal, "explicit Metal")
+        cpu, cpu_data = movie("starter", "guide", 96, "--renderer", "cpu")
+        check(cpu_data["film_source"] == base["film_source"], "Changed the film")
+        match(frames, cpu, "CPU vs Metal")
+        for layer, reference in passes.items():
+            path, _ = movie("starter", layer+"-f47-48", 2, "--pass", layer, "--start", "47",
+                            "--frames", "2", "--renderer", "cpu")
+            match(reference, path, layer)
+
+        # Force a real Metal runtime failure only in this disposable project.
+        shader = folder/"engine/preview.metal"
+        shader.write_text("#error Deliberate fault for the fallback test\n", encoding="utf-8")
+        failed = folder/"must-not-exist.mp4"
+        run("starter", "--renderer", "metal", "--frames", "1", "--out", str(failed), fail=True)
+        check(not failed.exists() and not failed.with_suffix(".json").exists(), "Partial output remained")
+        run("starter", "--frames", "1", "--out", str(failed))
+        fallback = json.loads(failed.with_suffix(".json").read_text(encoding="utf-8"))
+        check(fallback["renderer"] == "cpu" and fallback["adapter"].startswith("CPU "),
+              "Automatic fallback failed")
+        match(frames[:1], failed, "automatic CPU fallback")
+        shader.unlink()
+        run("--check", "--renderer", "metal", fail=True)
+        run("--check")
+        print("PASS Metal, CPU and automatic fallback.", flush=True)
     print("PASS", platform.system(), platform.machine(), "including cut, camera, passes, edits and invalid inputs.")
 
 
@@ -139,6 +187,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=Path, help="Keep a copy of the sample MP4 and JSON in this directory")
     parser.add_argument("--long", action="store_true", help="Also export a 25-second test film")
+    parser.add_argument("--compare-metal", action="store_true", help="Require a Mac GPU and compare both renderers")
     args = parser.parse_args()
+    if args.compare_metal and sys.platform != "darwin":
+        parser.error("--compare-metal requires macOS")
     with tempfile.TemporaryDirectory(prefix="motion guide test ") as path:
-        exercise(Path(path), args.samples, args.long)
+        exercise(Path(path), args.samples, args.long, args.compare_metal)

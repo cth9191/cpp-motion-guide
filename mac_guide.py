@@ -31,8 +31,16 @@ def compiler():
     return command, version
 
 
+def check_sources(backend):
+    if backend == "metal":
+        for part in ("metal.mm", "preview.metal"):
+            if not (guide.engine / part).is_file():
+                raise RuntimeError("Metal unavailable: missing engine/" + part + ". Extract the full ZIP.")
+
+
 def check(backend):
     clang, version = compiler()
+    check_sources(backend)
     print("macOS", platform.mac_ver()[0], platform.machine())
     print("Python", platform.python_version())
     print(version.splitlines()[0])
@@ -65,6 +73,7 @@ def build(name, backend):
     if not source.is_file():
         raise ValueError("Unknown film. Try python3 mac_guide.py --list")
     clang, version = compiler()
+    check_sources(backend)
     metal = backend == "metal"
     engine_src = guide.engine / ("metal.mm" if metal else "cpu.cpp")
     libraries = ["-framework", "CoreGraphics", "-framework", "Foundation",

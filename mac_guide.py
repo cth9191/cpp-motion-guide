@@ -22,11 +22,11 @@ def compiler():
     if sys.version_info < (3, 9):
         raise RuntimeError("Use Python 3.9 or newer.")
     try:
-        path = sp.check_output(["xcrun", "--find", "clang++"], text=True).strip()
-        version = sp.check_output([path, "--version"], text=True).strip()
+        command = ["xcrun", "--sdk", "macosx", "clang++"]
+        version = sp.check_output([*command, "--version"], text=True).strip()
     except (OSError, sp.CalledProcessError) as error:
         raise RuntimeError("Install the Apple command line tools with xcode-select --install.") from error
-    return path, version
+    return command, version
 
 
 def check():
@@ -74,7 +74,7 @@ def build(name):
         # Never reuse a partially written executable after an interrupted build.
         with tempfile.TemporaryDirectory(dir=cache) as temp:
             tmp = Path(temp) / output.name
-            sp.run([clang, *FLAGS, *args, "-o", tmp], check=True)
+            sp.run([*clang, *FLAGS, *args, "-o", tmp], check=True)
             tmp.replace(output)
         record[kind + "_seconds"] = round(time.perf_counter() - start, 4)
         record[kind + "_rebuilt"] = True

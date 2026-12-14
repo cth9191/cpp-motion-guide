@@ -56,10 +56,12 @@ jobs:
           ffmpeg -version | sed -n '1p'
           ffmpeg -hide_banner -encoders | grep ' libx264 '
           ffprobe -version | sed -n '1p'
-      - name: Render the original film natively
-        run: |
-          python3 mac_guide.py --check
-          python3 mac_guide.py starter --info
-          python3 mac_guide.py starter
-          python3 mac_guide.py starter --shot 2
-          cat renders/starter/starter-guide.json
+      - name: Check the sample, revisions, passes and a 25-second export
+        run: python3 tests/starter.py --samples samples --long
+      - name: Save the tested four-second clip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-${{ matrix.cpu }}
+          path: samples/
+          if-no-files-found: error
+          retention-days: 2

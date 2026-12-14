@@ -30,10 +30,13 @@ def compiler():
 
 
 def check():
-    _, version = compiler()
+    clang, version = compiler()
     print("macOS", platform.mac_ver()[0], platform.machine())
     print("Python", platform.python_version())
     print(version.splitlines()[0])
+    # A command line tools installation may exist while its SDK is unavailable.
+    sp.run([*clang, *FLAGS, "-fsyntax-only", guide.engine / "cpu.cpp",
+            guide.films / "starter" / "film.cpp"], check=True)
     for program in ("ffmpeg", "ffprobe"):
         if not shutil.which(program):
             raise RuntimeError("Cannot find " + program + ". See the Mac setup in README.md.")

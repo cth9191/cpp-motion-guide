@@ -1,6 +1,6 @@
 # From an idea to a motion guide
 
-[Install and run the starter](README.md) first. These prompts work with a coding assistant that can edit files and run local commands. The [Rise walkthrough](https://www.youtube.com/watch?v=a23gfI0mVqw) used Three.js for step 2. This version uses the C++ kit.
+Start with the [Mac setup](README.md#mac-quick-start) or [Windows setup](README.md#windows-quick-start). These prompts work with a coding assistant that can edit files and run local commands. The [Rise walkthrough](https://www.youtube.com/watch?v=a23gfI0mVqw) used Three.js for step 2. This version uses the C++ kit.
 
 ## 1. Write the shot list
 
@@ -25,12 +25,12 @@ For a 25-second movie at 24 fps, the rows must add up to **600 frames**. Give a 
 
 ## 2. Build the greybox
 
-Open the extracted folder in your coding assistant. Paste [the C++ prompt](PROMPT.txt) and your approved table. Start with the simplest shapes that tell you where to look.
+Open the extracted folder in your coding assistant. Paste the [Mac prompt](README.md#mac-prompt-for-your-own-film) or [Windows prompt](PROMPT.txt) with your approved table. Start with the simplest shapes that tell you where to look.
 
 - Watch the MP4 at normal speed with the sound off. Can you follow the action?
 - Check the first, middle and last frames of the important shots. Check both sides of cuts.
 - Change one thing at a time. For example, keep the framing and let the eye turn before the head. A separate red disc makes the direction easy to see.
-- For an isolated preview, run `python guide.py my-film --shot 4` with your film name and an existing shot number. Re-export the full guide once you like the change.
+- Preview one shot with `python3 mac_guide.py my-film --shot 4` on Mac or `python guide.py my-film --shot 4` on Windows. Substitute your film name and an existing shot number. Re-export the full guide once you like the change.
 
 ## 3. Create the look independently
 

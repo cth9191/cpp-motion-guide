@@ -48,7 +48,9 @@ We cut the original twelfth shot to hold the wide view longer. The replacement f
 
 ## 2. Motion guide
 
-Open the [Windows starter](README.md) in your coding assistant. Replace the last line with your shot list.
+**Mac** — Follow the [Mac quick start](README.md#mac-quick-start) and copy the [Mac prompt](README.md#mac-prompt-for-your-own-film). Add your shot list.
+
+**Windows** — Open the [starter](README.md#windows-quick-start) in your coding assistant. Replace the last line of the prompt below with your shot list.
 
 ```text
 I have a Windows C++ camera guide installed in this folder. Read README.md, films/starter/film.cpp and engine/scene.hpp. Keep the renderer, build helper and starter unchanged.

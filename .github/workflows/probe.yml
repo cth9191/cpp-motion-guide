@@ -23,4 +23,19 @@ jobs:
           xcodebuild -version
           xcrun --sdk macosx clang++ -std=c++17 -fobjc-arc -framework CoreGraphics -framework Foundation -framework Metal tests/check_device.mm -o "$RUNNER_TEMP/check_metal"
           "$RUNNER_TEMP/check_metal"
-          xcrun --sdk macosx metal -std=metal2.4 -c engine/preview.metal -o "$RUNNER_TEMP/preview.air"
+          xcrun --sdk macosx metal -c engine/preview.metal -o "$RUNNER_TEMP/preview.air"
+      - name: Build and draw across the two-second cut on Metal
+        working-directory: engine
+        run: |
+          xcrun --sdk macosx clang++ -std=c++17 -O3 -Wall -Wextra -fdeclspec -Wno-ignored-attributes -fobjc-arc -I. ../films/starter/film.cpp metal.mm -framework Metal -framework Foundation -framework CoreGraphics -o "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide" 47 2 0 0 > "$RUNNER_TEMP/pair.rgb"
+          test "$(stat -f%z "$RUNNER_TEMP/pair.rgb")" = 12441600
+          python3 - "$RUNNER_TEMP/pair.rgb" <<'PY'
+          import sys,pathlib
+          v=pathlib.Path(sys.argv[1]).read_bytes()
+          for i in range(2):
+              x=v[i*6220800:(i+1)*6220800]
+              red=sum(1 for k in range(0,len(x),3*23) if x[k]>120 and x[k+1]+40<x[k] and x[k+2]<100)
+              print("Ball sample count",red)
+              assert red>100
+          PY

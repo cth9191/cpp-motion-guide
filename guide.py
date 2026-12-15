@@ -52,7 +52,9 @@ def build(name):
         shots.append(dict(shot=i,name=slug,first=start,frames=int(length),seconds=round(start/fps,5)))
         start+=int(length)
     return target,dict(film=name,fps=fps,film_frames=start,shots=shots,**record)
-def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destination=None,info=False):
+def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destination=None,info=False,msaa=False):
+    if msaa and layer not in ('guide','clean'):
+        raise ValueError('--msaa supports the guide and clean passes only')
     target,r=build(name)
     fps=r['fps']
     if info:
@@ -70,6 +72,7 @@ def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destinati
         suffix='' if start==0 and count==r['film_frames'] else f'-f{start}-{start+count-1}'
     if count<1 or start<0 or start+count>r['film_frames']:raise ValueError('Frame range outside film')
     encoder='h264_nvenc' if nv else 'libx264'
+    if msaa:suffix+='-msaa4'
     dst=Path(destination).resolve() if destination else out/name/(name+'-'+layer+suffix+('-nv' if nv else '')+'.mp4')
     if dst.suffix.lower()!='.mp4':raise ValueError('Output must be an MP4')
     if destination and (dst.exists() or dst.with_suffix('.json').exists()):raise ValueError('Choose a new filename for --out')
@@ -83,7 +86,8 @@ def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destinati
     with tempfile.TemporaryDirectory(prefix='render-',dir=dst.parent) as tmp:
         path=Path(tmp)/'output.mp4'
         begin=time.perf_counter()
-        with tempfile.TemporaryFile() as log,sp.Popen(args,cwd=target.parent,stdout=sp.PIPE,stderr=log) as src:
+        env=dict(os.environ,CPP_MOTION_GUIDE_MSAA='4' if msaa else '1')
+        with tempfile.TemporaryFile() as log,sp.Popen(args,cwd=target.parent,stdout=sp.PIPE,stderr=log,env=env) as src:
             try:
                 encode=sp.run([*cmd,path],stdin=src.stdout)
             finally:
@@ -98,7 +102,7 @@ def render(name,layer='guide',shot=None,start=None,count=None,nv=False,destinati
         stream=meta[0]
         if [stream['codec_name'],stream['width'],stream['height'],stream['r_frame_rate'],int(stream['nb_read_frames']),stream['color_space']]!=['h264',1920,1080,f'{fps}/1',count,'bt709'] or abs(float(stream['duration'])-count/fps)>.00001:
             raise RuntimeError('Decoded file does not match request')
-        r.update(file=dst.name,layer=layer,first=start,frames=count,encoder=encoder,export_seconds=round(elapsed,4),
+        r.update(file=dst.name,layer=layer,samples=4 if msaa else 1,first=start,frames=count,encoder=encoder,export_seconds=round(elapsed,4),
                  adapter=msg.split('Hardware adapter: ')[-1].splitlines()[0],video=stream,mp4_sha256=digest(path))
         os.replace(path,dst)
     dst.with_suffix('.json').write_text(json.dumps(r,indent=2)+'\n',encoding='utf-8')
@@ -120,13 +124,14 @@ def main():
     cli.add_argument('--start',type=int,help='First frame, starting at 0')
     cli.add_argument('--frames',type=int,dest='count')
     cli.add_argument('--nv',action='store_true',help='Use the NVIDIA video encoder as well as the GPU renderer')
+    cli.add_argument('--msaa',action='store_true',help='Use 4x multisampling on Windows for guide or clean')
     cli.add_argument('--out',type=Path,dest='destination')
     a=cli.parse_args()
     if a.list:
         print('\n'.join(sorted(f.parent.name for f in films.glob('*/film.cpp'))));return
     if a.new:new(a.new);return
     if not a.film:cli.print_help();return
-    render(a.film,a.layer,a.shot,a.start,a.count,a.nv,a.destination,a.info)
+    render(a.film,a.layer,a.shot,a.start,a.count,a.nv,a.destination,a.info,a.msaa)
 if __name__=='__main__':
     try:main()
     except (OSError,RuntimeError,ValueError,sp.CalledProcessError) as e:sys.exit(str(e))

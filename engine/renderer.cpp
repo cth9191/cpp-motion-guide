@@ -43,7 +43,7 @@ struct FramePacket {
 struct Renderer{
     Ptr<ID3D11Device> gpu;
     Ptr<ID3D11DeviceContext> dx;
-    Ptr<ID3D11Texture2D> image,staging[Ring];
+    Ptr<ID3D11Texture2D> image,resolved,staging[Ring];
     Ptr<ID3D11RenderTargetView> target;
     Ptr<ID3D11DepthStencilView> depth;
     Ptr<ID3D11DepthStencilState> writeZ,ignoreZ;
@@ -77,18 +77,31 @@ struct Renderer{
         Ptr<IDXGIDevice> query;Ptr<IDXGIAdapter> adapter;DXGI_ADAPTER_DESC info{};
         CHECK(gpu.As(&query));CHECK(query->GetAdapter(&adapter));CHECK(adapter->GetDesc(&info));
         fprintf(stderr,"Hardware adapter: %ls\n",info.Description);
+        // guide.py sets this only in the film subprocess, keeping the shared film ABI intact.
+        char mode[2]{};
+        const bool msaa=GetEnvironmentVariableA("CPP_MOTION_GUIDE_MSAA",mode,sizeof mode)==1 && mode[0]=='4';
         D3D11_TEXTURE2D_DESC td{};td.Width=W;td.Height=H;td.ArraySize=td.MipLevels=td.SampleDesc.Count=1;
+        if(msaa){
+            UINT colorLevels=0,depthLevels=0;
+            CHECK(gpu->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM,4,&colorLevels));
+            CHECK(gpu->CheckMultisampleQualityLevels(DXGI_FORMAT_D32_FLOAT,4,&depthLevels));
+            if(!colorLevels||!depthLevels)throw runtime_error("4x MSAA unavailable. Retry without --msaa.");
+            td.SampleDesc.Count=4;
+        }
         td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.BindFlags=D3D11_BIND_RENDER_TARGET;
         CHECK(gpu->CreateTexture2D(&td,nullptr,&image));CHECK(gpu->CreateRenderTargetView(image.Get(),nullptr,&target));
         td.Format=DXGI_FORMAT_D32_FLOAT;td.BindFlags=D3D11_BIND_DEPTH_STENCIL;
         Ptr<ID3D11Texture2D> z;CHECK(gpu->CreateTexture2D(&td,nullptr,&z));
         CHECK(gpu->CreateDepthStencilView(z.Get(),nullptr,&depth));
-        td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.BindFlags=0;td.Usage=D3D11_USAGE_STAGING;td.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.BindFlags=0;td.SampleDesc.Count=1;
+        if(msaa)CHECK(gpu->CreateTexture2D(&td,nullptr,&resolved));
+        td.Usage=D3D11_USAGE_STAGING;td.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
         for(auto& t:staging)CHECK(gpu->CreateTexture2D(&td,nullptr,&t));
         D3D11_DEPTH_STENCIL_DESC state{};state.DepthEnable=TRUE;state.DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ALL;state.DepthFunc=D3D11_COMPARISON_GREATER;
         CHECK(gpu->CreateDepthStencilState(&state,&writeZ));state.DepthEnable=FALSE;state.DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ZERO;
         CHECK(gpu->CreateDepthStencilState(&state,&ignoreZ));
         D3D11_RASTERIZER_DESC rs{};rs.FillMode=D3D11_FILL_SOLID;rs.CullMode=D3D11_CULL_NONE;rs.DepthClipEnable=TRUE;
+        rs.MultisampleEnable=msaa;
         CHECK(gpu->CreateRasterizerState(&rs,&raster));dx->RSSetState(raster.Get());
         D3D11_VIEWPORT vp{0,0,W,H,0,1};dx->RSSetViewports(1,&vp);
         auto vs=code("Draw","vs_5_0");CHECK(gpu->CreateVertexShader(vs->GetBufferPointer(),vs->GetBufferSize(),nullptr,&project));
@@ -126,7 +139,9 @@ struct Renderer{
             }
             dx->DrawInstanced(3,UINT(p.data.size()),0,0);
         }
-        dx->CopyResource(staging[slot].Get(),image.Get());
+        // Resolve on the GPU before the existing single-sample readback ring.
+        if(resolved)dx->ResolveSubresource(resolved.Get(),0,image.Get(),0,DXGI_FORMAT_R8G8B8A8_UNORM);
+        dx->CopyResource(staging[slot].Get(),resolved?resolved.Get():image.Get());
     }
     void read(int slot,vector<unsigned char>& out){
         D3D11_MAPPED_SUBRESOURCE m{};

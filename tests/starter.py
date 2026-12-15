@@ -37,7 +37,7 @@ def ball(frame):
     return count, x/max(1, count), y/max(1, count)
 
 
-def exercise(folder, samples, long_test, compare_metal):
+def exercise(folder, samples, long_test, compare_metal, samples4=False):
     for file in ["guide.py", "mac_guide.py", "engine", "films/starter"]:
         p = ROOT/file
         dst = folder/file
@@ -104,6 +104,22 @@ def exercise(folder, samples, long_test, compare_metal):
     mode = ["--renderer", "metal"] if compare_metal else []
     clip, _ = movie("starter", "guide-f45-49", 5, "--start", "45", "--frames", "5", *mode)
     match(frames[45:50], clip, "five-frame cut")
+    if not mac:
+        for layer in ("wire", "ids", "depth"):
+            run("starter", "--msaa", "--pass", layer, fail=True)
+        if samples4:
+            aa, meta = movie("starter", "guide-f45-49-msaa4", 5, "--start", "45", "--frames", "5", "--msaa")
+            check(meta["samples"] == 4 and base["samples"] == 1, "Wrong sample count")
+            check(not meta["engine_rebuilt"] and not meta["film_rebuilt"], "MSAA rebuilt the renderer")
+            # Inspect the ball's silhouette at native resolution before downsampling.
+            def edge_pixels(path):
+                return sp.check_output(["ffmpeg", "-v", "error", "-nostdin", "-i", path,
+                                        "-vf", "select=eq(n\\,3),crop=720:640:640:0,extractplanes=y",
+                                        "-frames:v", "1", "-f", "rawvideo", "pipe:1"])
+            before, after = edge_pixels(clip), edge_pixels(aa)
+            check(len(before) == len(after) == 720*640, "Missing full-resolution crop")
+            check(sum(abs(a-b) > 8 for a, b in zip(before, after)) > 50, "No visible MSAA change")
+            match(frames[45:50], aa, "multisampled cut")
 
     second, track = movie("starter", "guide-shot02", 48, "--shot", "2")
     check(not track["engine_rebuilt"] and not track["film_rebuilt"], "Build cache missed")
@@ -120,6 +136,12 @@ def exercise(folder, samples, long_test, compare_metal):
         check(len(images) == 2 and all(max(im)-min(im) > 10 for im in images), "Blank pass")
         if layer == "clean":
             check(ball(images[1])[0] < 5, "Clean pass retained the ball")
+            if samples4:
+                clean, meta = movie("starter", "clean-f48-48-msaa4", 1, "--start", "48", "--frames", "1",
+                                    "--pass", "clean", "--msaa")
+                check(meta["samples"] == 4, "Wrong clean pass sample count")
+                match(images[1:2], clean, "multisampled clean pass")
+                check(ball(decode(clean)[0])[0] < 5, "MSAA clean pass retained the ball")
         hashes.add(info["mp4_sha256"])
     check(len(hashes) == 4, "Duplicate passes")
     if samples:
@@ -188,9 +210,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=Path, help="Keep a copy of the sample MP4 and JSON in this directory")
     parser.add_argument("--long", action="store_true", help="Also export a 25-second test film")
+    parser.add_argument("--msaa", action="store_true", help="Test optional 4x MSAA on Windows")
     parser.add_argument("--compare-metal", action="store_true", help="Require a Mac GPU and compare both renderers")
     args = parser.parse_args()
+    if args.msaa and sys.platform != "win32":
+        parser.error("--msaa requires Windows")
     if args.compare_metal and sys.platform != "darwin":
         parser.error("--compare-metal requires macOS")
     with tempfile.TemporaryDirectory(prefix="motion guide test ") as path:
-        exercise(Path(path), args.samples, args.long, args.compare_metal)
+        exercise(Path(path), args.samples, args.long, args.compare_metal, args.msaa)

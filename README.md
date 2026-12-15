@@ -64,6 +64,11 @@ python guide.py alpine
 
 Windows draws the frames on a Direct3D 11 GPU. For the original four-second ball test, you can also double-click **Run Starter.cmd**.
 
+For smoother silhouette edges on Windows, try `python guide.py alpine --msaa`.
+This writes `alpine-guide-msaa4.mp4` and records the sample count in the JSON.
+It requires 4× MSAA support for both color and depth, and uses extra GPU memory.
+The default stays at one sample. Use `--msaa` with the guide or clean pass only.
+
 ### Play the result
 
 Open **`renders/alpine/alpine-guide.mp4`**. The plane banks above the mountains for five seconds. Add `--pass wire` to the render command to see the geometry. The banner combines those two exports with a title and a moving divider.

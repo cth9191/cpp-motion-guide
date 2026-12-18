@@ -251,8 +251,8 @@ static void draw_bell(Scene& s, double swing) {
 
 static void draw_shop(Scene& s, double bell_swing, double coucou_swing, double coucou_hand) {
     // ambiance lumière douce du jour
-    s.low  = 0xf4edd9;
-    s.high = 0xbcd5e6;
+    s.low  = {244, 237, 217};   // 0xf4edd9 beige chaud
+    s.high = {188, 213, 230};   // 0xbcd5e6 bleu clair
     s.sun  = V{0.52, 0.83, 0.45};
     s.farFog = 40;
 

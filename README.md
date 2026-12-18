@@ -6,7 +6,7 @@
   <a href="WHITEOUT.md">Prompts</a>
 </p>
 
-**C++ Motion Guide** lets you test camera moves and cuts before spending AI video credits. Write a scene with a coding assistant and render a silent **1080p MP4** on [Mac](#mac-quick-start) or [Windows](#windows-quick-start).
+**C++ Motion Guide** lets you test camera moves and cuts before spending AI video credits. Write a scene with a coding assistant and render a silent **1080p MP4** on [Mac](#mac-quick-start), [Windows](#windows-quick-start) or [Linux](#linux-quick-start).
 
 Give the video model your MP4 for timing and stills for the look. [Watch WHITEOUT · 25s](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=821s).
 
@@ -64,6 +64,21 @@ python guide.py alpine
 
 Windows draws the frames on a Direct3D 11 GPU. For the original four-second ball test, you can also double-click **Run Starter.cmd**.
 
+<a name="linux-quick-start"></a>
+
+### Linux quick start
+
+**x86_64 and ARM** · [Install tools](docs/SETUP.md#linux)
+
+In a terminal, `cd` into the extracted folder containing `guide.py` and run both lines.
+
+```sh
+python3 linux_guide.py --check
+python3 linux_guide.py alpine
+```
+
+Linux uses the portable C++ software renderer with `clang++` or `g++` (whichever is on PATH) and needs no GPU access. FFmpeg encodes the MP4 with libx264 on the CPU. The `--renderer` flag accepts only `auto` (default) or `cpu`, and both select that same CPU renderer.
+
 ### Play the result
 
 Open **`renders/alpine/alpine-guide.mp4`**. The plane banks above the mountains for five seconds. Add `--pass wire` to the render command to see the geometry. The banner combines those two exports with a title and a moving divider.
@@ -90,6 +105,8 @@ Read README.md, films/starter/film.cpp and engine/scene.hpp. Detect my OS.
 On Mac, check the tools with python3 mac_guide.py --check and use
 python3 mac_guide.py for the commands below. Let it select Metal or CPU.
 On Windows, run python doctor.py and use python guide.py.
+On Linux, check the tools with python3 linux_guide.py --check and use
+python3 linux_guide.py. It uses the portable CPU renderer.
 If a tool is missing, tell me which one and link its setup step.
 
 Use --new with a unique lowercase name. Edit only that new film folder.

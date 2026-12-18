@@ -4,6 +4,8 @@ Read README.md, films/starter/film.cpp and engine/scene.hpp. Detect my OS.
 On Mac, check the tools with python3 mac_guide.py --check and use
 python3 mac_guide.py for the commands below. Let it select Metal or CPU.
 On Windows, run python doctor.py and use python guide.py.
+On Linux, check the tools with python3 linux_guide.py --check and use
+python3 linux_guide.py. It uses the portable CPU renderer.
 If a tool is missing, tell me which one and link its setup step.
 
 Use --new with a unique lowercase name. Edit only that new film folder.

@@ -20,7 +20,8 @@ FLAGS = ["-std=c++17", "-O3", "-fdeclspec", "-Wno-ignored-attributes",
 
 def compiler():
     if sys.platform != "darwin":
-        raise RuntimeError("Use this launcher on macOS. On Windows, use python guide.py starter.")
+        raise RuntimeError("Use this launcher on macOS. On Windows, use python guide.py. "
+                           "On Linux, use python3 linux_guide.py.")
     if sys.version_info < (3, 9):
         raise RuntimeError("Use Python 3.9 or newer.")
     try:

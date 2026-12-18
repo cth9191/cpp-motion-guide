@@ -1,8 +1,8 @@
 # Install C++ Motion Guide
 
-[Back to the starter](../README.md) · [Download the ZIP](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip) · [Mac](#mac) · [Windows](#windows) · [Troubleshooting](#troubleshooting)
+[Back to the starter](../README.md) · [Download the ZIP](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip) · [Mac](#mac) · [Windows](#windows) · [Linux](#linux) · [Troubleshooting](#troubleshooting)
 
-Extract the whole ZIP into a folder you can write to. Keep the `engine` and `films` folders beside the launchers. Review the source before running it. Both platforms build locally. The first run compiles the renderer and the scene. Later edits to a scene reuse the renderer.
+Extract the whole ZIP into a folder you can write to. Keep the `engine` and `films` folders beside the launchers. Review the source before running it. All platforms build locally. The first run compiles the renderer and the scene. Later edits to a scene reuse the renderer. Linux uses the portable CPU renderer, so no GPU is required.
 
 ## Mac
 
@@ -88,6 +88,30 @@ Open **`renders\alpine\alpine-guide.mp4`**. Look for the five-second flyby. The 
 
 **Prefer the original ball test?** Double-click **Run Starter.cmd**. It checks the tools and runs `python guide.py starter`. Open `renders\starter\starter-guide.mp4`. The wide shot cuts to a close tracking shot at two seconds.
 
+## Linux
+
+Use the portable C++ software renderer. No GPU, X11 or Wayland session is needed, so it also works on a headless server.
+
+### 1. Install the tools
+
+- **Compiler** · Install a C++17 compiler and its standard headers, e.g. on Debian/Ubuntu `sudo apt install g++` (or `sudo apt install clang`). The launcher uses `clang++` when it is on PATH, otherwise `g++`.
+- **Python** · Install Python 3.9 or newer.
+- **Video** · Install FFmpeg with `libx264` and `ffprobe`, e.g. `sudo apt install ffmpeg`. Verify with `ffmpeg -hide_banner -encoders` that a line contains ` libx264 `.
+
+### 2. Render the flyby
+
+In a terminal, open the extracted folder containing `linux_guide.py` and run both lines.
+
+```sh
+python3 linux_guide.py --check
+python3 linux_guide.py alpine
+```
+
+Open **`renders/alpine/alpine-guide.mp4`**. Look for the five-second flyby. The renderer reports `CPU (C++ software renderer, ...)`. For the original bouncing ball scene, replace `alpine` with `starter`.
+
+The `--renderer` flag accepts `auto` (default) or `cpu`. Both select the same CPU renderer, and the JSON beside the MP4 records `"renderer": "cpu"`. No NVIDIA video-encoder flag (`--nv`) is used on Linux; FFmpeg always encodes the MP4 with libx264 on the CPU.
+
+
 ## Updating an older copy
 
 Extract the [latest starter](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip) into a **fresh folder**. Copy your own film directories into `films/`, keeping the new engine and launchers together. Keep your original folder until you have checked the new export.
@@ -98,8 +122,9 @@ The [Windows v1.0.0 archive](https://github.com/cth9191/cpp-motion-guide/release
 
 | Symptom | First check |
 | --- | --- |
-| The terminal cannot find the launcher | Check the folder you opened. `guide.py`, `mac_guide.py` and `films/` should all be visible together. |
-| A command is missing | Reopen the terminal after installation. Run `python3 mac_guide.py --check` on Mac or `python doctor.py` on Windows. |
+| The terminal cannot find the launcher | Check the folder you opened. `guide.py`, `mac_guide.py`, `linux_guide.py` and `films/` should all be visible together. |
+| A command is missing | Reopen the terminal after installation. Run `python3 mac_guide.py --check` on Mac, `python doctor.py` on Windows, or `python3 linux_guide.py --check` on Linux. |
+| The Linux compiler is missing | Install `g++` or `clang++` (e.g. `sudo apt install g++`) and reopen the terminal. The launcher compiles `engine/cpu.cpp` and warns if it cannot. |
 | Apple Clang or the SDK is missing | Run `xcrun --sdk macosx clang++ --version`. If it fails, finish installing Apple's developer tools. |
 | The Mac uses the CPU | Read the error above the retry message. Check that `engine/metal.mm` and `engine/preview.metal` exist. Test one frame with `python3 mac_guide.py alpine --renderer metal --frames 1`. |
 | The Windows compiler fails | Check the C++ workload and SDK. Try an **x64 Native Tools Command Prompt**. After a compiler update, rename `.build` to let the next run rebuild it. Keep `films` intact. |

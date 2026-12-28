@@ -51,3 +51,33 @@ Astra used about 81% less time and 46% less estimated API cost for this assignme
 ## Choosing a tool
 
 Use this starter if you want to revisit the same Windows camera workflow on multiple projects. Three.js makes sense when you need a browser and cross-platform access. Blender gives an artist an editable scene and direct control of the animation. Compare your own output and include setup time when deciding what works for you.
+
+## Linux CPU exports
+
+A 25-second, 12-shot synthetic Starter sequence exported in **11.62 seconds** on three physical performance cores. That is about 52 exported frames per second at 1080p. This test repeats simple geometry and camera changes. The WHITEOUT comparison above measures a different film and includes creative work.
+
+The test machine had an Intel Core i7-13700H (6 performance cores and 8 efficiency cores, 20 logical CPUs) with about 30.5 GiB of memory visible to Linux. The launcher, renderer and encoder shared logical CPUs 0–5, both hardware threads on each of three performance cores on this machine, at nice 19. No GPU was used. The software was Linux x86_64, Python 3.14.4, GCC 15.2 and FFmpeg 8.0.1.
+
+Each row is one measured run. **Export** is wall time from renderer launch through the finished MP4, including concurrent CPU rendering and libx264 encoding. It excludes compilation, shot discovery and subsequent ffprobe verification. The renderer used four workers, or two for two-frame clips. All outputs were 1920 × 1080.
+
+| Test | Frames | Playback fps | Export (s) |
+| --- | ---: | ---: | ---: |
+| Starter, full film | 96 | 24 | 2.1725 |
+| Starter, frames 45–49 across the cut | 5 | 24 | 0.2134 |
+| Starter, second shot | 48 | 24 | 1.3368 |
+| Clean, frames 47–48 | 2 | 24 | 0.1088 |
+| Wireframe, frames 47–48 | 2 | 24 | 0.1350 |
+| Object IDs, frames 47–48 | 2 | 24 | 0.0845 |
+| Depth, frames 47–48 | 2 | 24 | 0.1313 |
+| Edited Starter | 107 | 30 | 2.1419 |
+| Synthetic 12-shot timeline | 600 | 24 | 11.6177 |
+| Alpine, full film | 120 | 24 | 3.9018 |
+
+To repeat the tests, run these commands from the repository root. Check your own CPU topology with `lscpu -e=CPU,CORE` before choosing an affinity mask. Omit the `taskset` and `nice` prefixes to use your normal scheduling settings.
+
+```sh
+taskset -c 0-5 nice -n 19 python3 tests/starter.py --long
+taskset -c 0-5 nice -n 19 python3 linux_guide.py alpine
+```
+
+The test prints each export time. Alpine records `export_seconds` in `renders/alpine/alpine-guide.json`. Its first build took another 0.51 s for the engine and 1.12 s for the film. Subsequent runs can reuse both. Short clips include process startup, so use the full films to compare sustained throughput.

@@ -38,15 +38,16 @@ def ball(frame):
 
 
 def exercise(folder, samples, long_test, compare_metal):
-    for file in ["guide.py", "mac_guide.py", "engine", "films/starter"]:
+    for file in ["guide.py", "mac_guide.py", "linux_guide.py", "engine", "films/starter"]:
         p = ROOT/file
         dst = folder/file
         if p.is_dir():
             shutil.copytree(p, dst)
         else:
             shutil.copyfile(p, dst)
+    linux = sys.platform.startswith("linux")
     mac = sys.platform == "darwin"
-    launcher = folder/("mac_guide.py" if mac else "guide.py")
+    launcher = folder/("linux_guide.py" if linux else "mac_guide.py" if mac else "guide.py")
 
     def run(*args, fail=False):
         result = sp.run([sys.executable, "-B", launcher, *args], cwd=folder.parent,
@@ -75,10 +76,12 @@ def exercise(folder, samples, long_test, compare_metal):
         print(mp4.name, frames, "frames,", data["fps"], "fps,", data["adapter"], data["export_seconds"], "s", flush=True)
         return mp4, data
 
-    if mac:
+    if mac or linux:
         print(run("--check"), flush=True)
     check(run("--list").strip() == "starter", "Wrong film list")
     video, base = movie("starter", "guide", 96)
+    if linux:
+        check(base["renderer"] == "cpu" and base["adapter"].startswith("CPU "), "Expected CPU")
     check(base["engine_rebuilt"] and base["film_rebuilt"], "Expected a clean build")
     check(base["fps"] == 24 and [s["first"] for s in base["shots"]] == [0, 48], "Bad timing")
     check("Track" in run("starter", "--info"), "Shot list is missing")
@@ -140,7 +143,7 @@ def exercise(folder, samples, long_test, compare_metal):
     for args in [("--shot", "0"), ("--shot", "3"), ("--start", "95", "--frames", "2"),
                  ("--start", "-1"), ("--shot", "1", "--start", "3"), ("--out", str(video))]:
         run("starter", *args, fail=True)
-    if mac:
+    if mac or linux:
         run("starter", "--nv", fail=True)
     run("--new", "../bad-name", fail=True)
     if long_test:

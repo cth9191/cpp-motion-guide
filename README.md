@@ -6,13 +6,19 @@
   <a href="WHITEOUT.md">Prompts</a>
 </p>
 
-**C++ Motion Guide** lets you test camera moves and cuts before spending AI video credits. Write a scene with a coding assistant and render a silent **1080p MP4** on [Mac](#mac-quick-start) or [Windows](#windows-quick-start).
+**C++ Motion Guide** lets you test camera moves and cuts before spending AI video credits. Write a scene with a coding assistant and render a silent **1080p MP4** on [Linux](#linux-quick-start), [Mac](#mac-quick-start) or [Windows](#windows-quick-start).
 
 Give the video model your MP4 for timing and stills for the look. [Watch WHITEOUT · 25s](https://www.youtube.com/watch?v=ezoixH2YtUQ&t=821s).
 
 ## Quick start with AI
 
 Open an empty folder or the unzipped project in **Codex** or **Claude Code**. Paste the prompt for your computer into chat. You'll get a five-second MP4 of the flight in the banner.
+
+**Linux**
+
+```text
+On Linux, download https://github.com/cth9191/cpp-motion-guide if needed. Run python3 linux_guide.py --check, then python3 linux_guide.py alpine. Ask before installing tools. Open the MP4 and report the render time.
+```
 
 **Mac**
 
@@ -32,7 +38,18 @@ Already have a shot list? [Skip to the prompt for your own film](#direct-your-ow
 
 ## Run the demo from a terminal
 
-[Download the ZIP](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip), extract it and open the folder containing `guide.py`. Both examples run locally with **no API key, subscription or credits**.
+[Download the ZIP](https://github.com/cth9191/cpp-motion-guide/archive/refs/heads/main.zip), extract it and open the folder containing `guide.py`. All examples run locally with **no API key, subscription or credits**.
+
+### Linux quick start
+
+Use Python 3.9 or newer, g++ with C++17 support, FFmpeg with libx264 and ffprobe. From the extracted project folder run the following commands.
+
+```sh
+python3 linux_guide.py --check
+python3 linux_guide.py alpine
+```
+
+The Linux launcher uses the CPU renderer and caches the engine and film separately in `.build/linux/`. Only render films you trust. The launcher compiles and runs their C++ code. Run `python3 tests/starter.py` for an end-to-end check. See [Linux CPU export times](BENCHMARK.md#linux-cpu-exports) for the demo and test results.
 
 <a name="mac-conversion-prompt"></a>
 
@@ -89,6 +106,7 @@ Turn my shot list into a silent 1080p motion guide using this repository.
 Read README.md, films/starter/film.cpp and engine/scene.hpp. Detect my OS.
 On Mac, check the tools with python3 mac_guide.py --check and use
 python3 mac_guide.py for the commands below. Let it select Metal or CPU.
+On Linux, run python3 linux_guide.py --check and use python3 linux_guide.py.
 On Windows, run python doctor.py and use python guide.py.
 If a tool is missing, tell me which one and link its setup step.
 
